@@ -98,6 +98,20 @@
         .status-accepted { background-color: #28a745; } /* Green */
         .status-pending { background-color: #ffc107; color: #333; } /* Yellow */
         .status-rejected { background-color: #dc3545; } /* Red */
+        .status-released { background-color: #17a2b8; } /* Teal/Info */
+        .shared-details {
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        .shared-details a {
+            color: #1e3c72;
+            font-weight: 600;
+        }
+        .details-hidden {
+            color: #777;
+            font-style: italic;
+            font-size: 0.9em;
+        }
 
         /* Action Buttons */
         .action-links a {
@@ -160,6 +174,7 @@
                         <th>Receiver Name</th>
                         <th>Hospital</th>
                         <th>Status</th>
+                        <th>Shared Details (Contact, Email &amp; Address)</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -171,10 +186,37 @@
                         <td>
                             <span class="status-badge status-{{ req.status }}">{{ req.status }}</span>
                         </td>
+                        <td>
+                            {% if req.status == 'accepted' %}
+                            <div class="shared-details">
+                                <div><strong>Contact:</strong> <a href="tel:{{ req.receiver_contact }}">{{ req.receiver_contact }}</a></div>
+                                <div><strong>Email:</strong> <a href="mailto:{{ req.receiver_email }}">{{ req.receiver_email }}</a></div>
+                                <div>
+                                    <strong>Address:</strong> {{ req.receiver_address }}
+                                    {% if req.receiver_latitude is not none and req.receiver_longitude is not none %}
+                                    (<a href="https://www.google.com/maps?q={{ req.receiver_latitude }},{{ req.receiver_longitude }}" target="_blank" rel="noopener">Map</a>)
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% elif req.status == 'pending' %}
+                                <span class="details-hidden">Shared after acceptance</span>
+                            {% else %}
+                                <span class="details-hidden">Not shared</span>
+                            {% endif %}
+                        </td>
                         <td class="action-links">
                             {% if req.status == 'pending' %}
-                                <a href="/accept_request/{{ req.id }}" class="btn-accept">Accept</a>
-                                <a href="/reject_request/{{ req.id }}" class="btn-reject">Reject</a>
+                                {% if is_matched %}
+                                    <span style="color: #666; margin-right: 10px;">Matched to another receiver</span>
+                                    <a href="/reject_request/{{ req.id }}" class="btn-reject">Reject</a>
+                                {% else %}
+                                    <a href="/accept_request/{{ req.id }}" class="btn-accept">Accept</a>
+                                    <a href="/reject_request/{{ req.id }}" class="btn-reject">Reject</a>
+                                {% endif %}
+                            {% elif req.status == 'accepted' %}
+                                <span>Matched (Details shared with receiver)</span>
+                            {% elif req.status == 'released' %}
+                                <span>Closer donor matched (Available for other receivers)</span>
                             {% else %}
                                 <span>Action Taken</span>
                             {% endif %}

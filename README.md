@@ -71,7 +71,28 @@ python backend/app.py
 Open http://localhost:8081
 
 ## Deployment Notes
-- Set the same environment variables in your hosting platform.
+
+### Deploy on Render
+1. Push the repository to GitHub (the project root containing `render.yaml`, `Dockerfile`, `requirements.txt`, `backend/`, `frontend/`, `static/`).
+2. In Render, choose **New + -> Blueprint** (uses `render.yaml` automatically) or **New + -> Web Service**:
+   - **Build Command:** `pip install -r backend/requirements.txt`
+   - **Start Command:** `gunicorn --chdir backend app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120`
+   - **Health Check Path:** `/health`
+   - Or select **Docker** runtime to build from `Dockerfile`.
+3. Set environment variables (`FLASK_SECRET_KEY`, `GOOGLE_MAPS_API_KEY`, `MAIL_USERNAME`, `MAIL_PASSWORD`, etc.).
+4. Note: Render's free tier uses ephemeral storage (`/tmp/blood_donation.db`). For persistent SQLite storage on a paid Render plan, attach a Persistent Disk (e.g. `/var/data`) and set `DATABASE_PATH=/var/data/blood_donation.db`.
+
+### Run with Docker
+```bash
+# Build and run with Docker Compose (recommended for local persistence)
+docker compose up --build
+
+# Or build and run with plain Docker
+docker build -t arogya-deeksha .
+docker run -p 8081:8081 --env-file .env arogya-deeksha
+```
+Open http://localhost:8081
+
 - Never commit real API keys or passwords.
 
 ## License

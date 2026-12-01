@@ -211,6 +211,11 @@
                 <p id="addressDisplay">Click on the map or use current location</p>
                 <p><strong>Coordinates:</strong> <span id="coordsDisplay">-</span></p>
             </div>
+
+            <div class="form-group">
+                <label for="address">Address:</label>
+                <input type="text" id="address" name="address" placeholder="Auto-filled from map or enter hospital address" required>
+            </div>
             
             <input type="hidden" id="latitude" name="latitude" required>
             <input type="hidden" id="longitude" name="longitude" required>
@@ -295,17 +300,21 @@
         }
 
         function updateLocation(location) {
-            const lat = location.lat();
-            const lng = location.lng();
+            const lat = typeof location.lat === 'function' ? location.lat() : location.lat;
+            const lng = typeof location.lng === 'function' ? location.lng() : location.lng;
 
             document.getElementById('latitude').value = lat;
             document.getElementById('longitude').value = lng;
             document.getElementById('coordsDisplay').textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            document.getElementById('locationInfo').style.display = 'block';
 
-            geocoder.geocode({ location: location }, function(results, status) {
+            const addressInput = document.getElementById('address');
+            geocoder.geocode({ location: { lat, lng } }, function(results, status) {
                 if (status === 'OK' && results[0]) {
                     document.getElementById('addressDisplay').textContent = results[0].formatted_address;
-                    document.getElementById('locationInfo').style.display = 'block';
+                    addressInput.value = results[0].formatted_address;
+                } else if (!addressInput.value.trim()) {
+                    addressInput.value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
                 }
             });
         }

@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: arogya-deeksha
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: gunicorn --chdir backend app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: MAIL_SERVER
+        value: smtp.gmail.com
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USE_TLS
+        value: "true"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false
+      # Optional: if you upgrade to a paid plan and attach a Render Persistent Disk mounted at /var/data,
+      # set DATABASE_PATH=/var/data/blood_donation.db so SQLite data persists across deploys.
+      - key: DATABASE_PATH
+        value: /tmp/blood_donation.db

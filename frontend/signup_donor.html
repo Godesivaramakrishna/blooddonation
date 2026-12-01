@@ -218,8 +218,13 @@
                 </div>
                 
                 <div class="form-group">
-                    <label for="last_donation_month">Last Donation:</label>
-                    <input type="month" id="last_donation_month" name="last_donation_month">
+                    <label for="last_donation_month">Last Donation (yyyy-mm-dd):</label>
+                    <input type="text" id="last_donation_month" name="last_donation_month"
+                           placeholder="yyyy-mm-dd"
+                           pattern="\d{4}-\d{2}-\d{2}"
+                           title="Enter date in yyyy-mm-dd format"
+                           onfocus="this.type='date'"
+                           onblur="if(!this.value) this.type='text'">
                 </div>
             </div>
             
@@ -237,6 +242,11 @@
                 <p><strong>Selected Location:</strong></p>
                 <p id="addressDisplay">Click on the map or use current location</p>
                 <p><strong>Coordinates:</strong> <span id="coordsDisplay">-</span></p>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Address:</label>
+                <input type="text" id="address" name="address" placeholder="Auto-filled from map or enter your address" required>
             </div>
             
             <input type="hidden" id="latitude" name="latitude" required>
@@ -323,17 +333,21 @@
         }
 
         function updateLocation(location) {
-            const lat = location.lat();
-            const lng = location.lng();
+            const lat = typeof location.lat === 'function' ? location.lat() : location.lat;
+            const lng = typeof location.lng === 'function' ? location.lng() : location.lng;
 
             document.getElementById('latitude').value = lat;
             document.getElementById('longitude').value = lng;
             document.getElementById('coordsDisplay').textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            document.getElementById('locationInfo').style.display = 'block';
 
-            geocoder.geocode({ location: location }, function(results, status) {
+            const addressInput = document.getElementById('address');
+            geocoder.geocode({ location: { lat, lng } }, function(results, status) {
                 if (status === 'OK' && results[0]) {
                     document.getElementById('addressDisplay').textContent = results[0].formatted_address;
-                    document.getElementById('locationInfo').style.display = 'block';
+                    addressInput.value = results[0].formatted_address;
+                } else if (!addressInput.value.trim()) {
+                    addressInput.value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
                 }
             });
         }
@@ -368,6 +382,11 @@
                 alert('Please select your location on the map!');
             }
         });
+
+        const lastDonationInput = document.getElementById('last_donation_month');
+        if (lastDonationInput) {
+            lastDonationInput.max = new Date().toISOString().split('T')[0];
+        }
 
         window.onload = initMap;
     </script>

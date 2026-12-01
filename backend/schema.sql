@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS donors (
     age INTEGER NOT NULL,
     latitude REAL NOT NULL,
     longitude REAL NOT NULL,
+    address TEXT,
     last_donation_month TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -25,6 +26,7 @@ CREATE TABLE IF NOT EXISTS receivers (
     hospital_name TEXT NOT NULL,
     latitude REAL NOT NULL,
     longitude REAL NOT NULL,
+    address TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

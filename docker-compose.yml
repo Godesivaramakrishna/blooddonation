@@ -1,0 +1,22 @@
+services:
+  web:
+    build: .
+    ports:
+      - "${PORT:-8081}:8081"
+    environment:
+      - PORT=8081
+      - DATABASE_PATH=/app/data/blood_donation.db
+      - FLASK_DEBUG=false
+      - FLASK_SECRET_KEY=${FLASK_SECRET_KEY:-change_this_in_production}
+      - GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY:-}
+      - MAIL_SERVER=${MAIL_SERVER:-smtp.gmail.com}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_USE_TLS=${MAIL_USE_TLS:-true}
+      - MAIL_USERNAME=${MAIL_USERNAME:-}
+      - MAIL_PASSWORD=${MAIL_PASSWORD:-}
+    volumes:
+      - blood_donation_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  blood_donation_data:
